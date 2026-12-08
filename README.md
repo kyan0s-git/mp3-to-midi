@@ -33,8 +33,8 @@ on the right keys.
 | Preset | Detune | Note F1 | Velocity r | Dynamics r | Band ±1 | Pitch bends |
 |---|---:|---:|---:|---:|---:|---:|
 | balanced | 0 | **0.957** | **0.96** | **0.98** | 1.00 | 0 |
-| balanced | +35 cents | 0.957 | 0.96 | 0.98 | 1.00 | 0 |
-| balanced | −45 cents | 0.956 | 0.96 | 0.97 | 1.00 | 0 |
+| balanced | +35 cents | 0.956 | 0.96 | 0.98 | 1.00 | 0 |
+| balanced | −45 cents | 0.955 | 0.96 | 0.98 | 1.00 | 0 |
 | fast (no models) | 0 | 0.306 | 0.50 | 0.65 | 0.92 | 0 |
 | fast (no models) | +35 cents | 0.310 | 0.50 | 0.67 | 0.95 | 0 |
 
