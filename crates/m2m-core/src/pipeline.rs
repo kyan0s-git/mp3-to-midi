@@ -317,6 +317,24 @@ pub fn transcribe(input: &Path, out_dir: Option<&Path>, opt: Options, progress: 
         run.warnings.push("DSP separation is a rough fallback; expect bleed between parts".into());
     }
     let mut present: Vec<String> = stems.iter().filter(|(_, a)| a.rms_db() - mix_db > -40.0).map(|(k, _)| k.clone()).collect();
+    // Separation residue: a stem whose loud moments stay far below the loudest
+    // stem's is leakage (strings in the vocal stem of a symphony, breath in the
+    // "other" stem of an a cappella track), not a part. Real lead vocals sit
+    // within ~8 dB of the top stem, so voices get the tighter limit.
+    if stems.len() > 1 && run.opt.instrument != Instrument::Voice {
+        let p95: BTreeMap<String, f64> =
+            stems.iter().map(|(k, a)| (k.clone(), crate::dsp::util::percentile(&loudness::envelope(a, 0.1, 0.1).db, 95.0) as f64)).collect();
+        let top = p95.values().copied().fold(f64::MIN, f64::max);
+        present.retain(|k| {
+            let rel = p95[k] - top;
+            let limit = if k == "vocals" { -16.0 } else { -22.0 };
+            if rel < limit {
+                run.log(format!("{k} stem peaks {:.0} dB below the loudest stem: treated as separation residue", -rel));
+                return false;
+            }
+            true
+        });
+    }
     // A solo instrument: transcribe the full mix as one part instead of trusting stems.
     let solo = match run.opt.instrument {
         Instrument::Piano | Instrument::Guitar => true,
@@ -490,7 +508,12 @@ pub fn transcribe(input: &Path, out_dir: Option<&Path>, opt: Options, progress: 
             reference = Reference { peaks: reference.peaks, ..refined };
         }
     }
-    let pitched: Vec<&Note> = tr.parts.iter().filter(|p| !p.is_drum && p.role != Role::Melody).flat_map(|p| p.notes.iter()).collect();
+    // Intonation is judged from trackers with fine pitch resolution. Neural
+    // note models report pitch in coarse bins (or not at all), so their cents
+    // say nothing about quarter tones.
+    let coarse = |n: &Note| n.sources.iter().any(|s| s == "basic-pitch" || s == "piano");
+    let pitched: Vec<&Note> =
+        tr.parts.iter().filter(|p| !p.is_drum && p.role != Role::Melody).flat_map(|p| p.notes.iter()).filter(|n| !coarse(n)).collect();
     let intonation = tuning::intonation(&pitched);
     if intonation.microtonal && run.opt.tuning.is_12tet() {
         run.warn(intonation.verdict.clone());

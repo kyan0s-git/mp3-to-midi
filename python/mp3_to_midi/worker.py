@@ -162,15 +162,24 @@ def basic_pitch(args) -> dict:
                                onset_threshold=0.5, frame_threshold=0.3, minimum_note_length=80.0,
                                minimum_frequency=to_hz(int(args.fmin)), maximum_frequency=to_hz(int(args.fmax)),
                                multiple_pitch_bends=False, melodia_trick=True)
-    notes = []
+    # Contour bends come in whole bins (1/3 semitone) and the argmax is biased by
+    # a bin or so depending on timbre. The input has already been retuned to
+    # A440, so the clip-wide median bin is the grid: measure bends against it.
+    # Single-bin wobble is quantisation noise, not intonation.
     fr = 22050 / 256
+    medians = [float(np.median(b)) for *_, b in events if b]
+    offset = float(np.median(medians)) if medians else 0.0
+    notes = []
     for start, end, pitch, amp, bends in events:
         bend = None
         cents = 0.0
         if bends:
-            c = np.asarray(bends, dtype=float) * 100.0 / 3.0  # 3 bins per semitone
+            b = np.asarray(bends, dtype=float) - offset
+            b[np.abs(b) <= 1.0] = 0.0
+            c = b * 100.0 / 3.0  # 3 bins per semitone
             cents = float(np.median(c))
-            bend = [[round(float(start + i / fr), 4), round(float(v), 1)] for i, v in enumerate(c)]
+            if np.any(c != 0.0):
+                bend = [[round(float(start + i / fr), 4), round(float(v), 1)] for i, v in enumerate(c)]
         notes.append({"pitch": int(pitch), "onset": float(start), "offset": float(end),
                       "velocity": float(np.clip(amp * 127 * 1.5, 1, 127)), "confidence": float(np.clip(amp * 1.5, 0, 1)),
                       "cents": cents, "bend": bend})

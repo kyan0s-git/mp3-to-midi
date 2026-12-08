@@ -271,6 +271,7 @@ pub fn intonation(notes: &[&Note]) -> IntonationReport {
     let mut mean_abs = 0.0;
     let mut off = 0.0;
     let mut qt = 0.0;
+    let mut between = 0.0;
     for n in notes {
         let c = n.cents.abs() as f64;
         let w = n.duration();
@@ -280,6 +281,8 @@ pub fn intonation(notes: &[&Note]) -> IntonationReport {
         }
         if c > 35.0 {
             qt += w;
+        } else if c > 20.0 {
+            between += w;
         }
     }
     let r = IntonationReport {
@@ -289,7 +292,10 @@ pub fn intonation(notes: &[&Note]) -> IntonationReport {
         quarter_tone_share: qt / total,
         ..Default::default()
     };
-    let microtonal = r.quarter_tone_share > 0.2 && r.notes >= 20;
+    // Quarter tones form a cluster near +/-50 cents. Pitch-tracker noise or a
+    // drifting voice spreads evenly instead, filling the 20-35 cent band too.
+    let clustered = qt > 1.5 * between;
+    let microtonal = r.quarter_tone_share > 0.2 && clustered && r.notes >= 20;
     let verdict = if microtonal {
         format!(
             "{:.0}% of sung/played time sits near quarter tones: the music may use microtones. Output is still snapped to 12-TET; try --tuning 24edo to keep them.",
@@ -343,6 +349,34 @@ pub fn fold_to_piano(notes: &mut [Note]) {
 
 #[cfg(test)]
 mod tests {
+
+    fn notes_with_cents(cents: &[f32]) -> Vec<crate::types::Note> {
+        cents
+            .iter()
+            .enumerate()
+            .map(|(i, &c)| {
+                let mut n = crate::types::Note::new(60, i as f64, i as f64 + 0.5, 80, 0.9, "pyin");
+                n.cents = c;
+                n
+            })
+            .collect()
+    }
+
+    #[test]
+    fn evenly_spread_noise_is_not_microtonal() {
+        let cents: Vec<f32> = (0..100).map(|i| -49.5 + i as f32).collect();
+        let notes = notes_with_cents(&cents);
+        let r = super::intonation(&notes.iter().collect::<Vec<_>>());
+        assert!(r.quarter_tone_share > 0.2);
+        assert!(!r.microtonal, "{}", r.verdict);
+    }
+
+    #[test]
+    fn clustered_quarter_tones_are_microtonal() {
+        let cents: Vec<f32> = (0..60).map(|i| if i % 3 == 0 { 48.0 } else { (i % 7) as f32 - 3.0 }).collect();
+        let notes = notes_with_cents(&cents);
+        assert!(super::intonation(&notes.iter().collect::<Vec<_>>()).microtonal);
+    }
 
     #[test]
     fn grid_mode_ignores_a_quarter_tone_cluster() {

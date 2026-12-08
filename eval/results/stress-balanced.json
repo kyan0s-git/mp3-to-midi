@@ -1,0 +1,253 @@
+[
+ {
+  "track": "acapella__jamendo-122630",
+  "secs": 88.2,
+  "key": "A minor",
+  "tempo": 100.0,
+  "a4": 440.2,
+  "parts": {
+   "Melody": 105,
+   "Lead Vocal": 105,
+   "Harmony 1": 10
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.062,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "baroque__OpenGoldbergVariations",
+  "secs": 62.8,
+  "key": "D major",
+  "tempo": 40.27,
+  "a4": 442.37,
+  "parts": {
+   "Melody": 31,
+   "Piano": 119
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.0,
+  "verdict": "no pitched notes",
+  "warnings": []
+ },
+ {
+  "track": "chant__jamendo-167291",
+  "secs": 30.8,
+  "key": "G major",
+  "tempo": 65.22,
+  "a4": 447.08,
+  "parts": {
+   "Melody": 77,
+   "Lead Vocal": 77,
+   "Harmony 1": 36,
+   "Harmony 2": 46
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.006,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "electronic__jamendo-325002",
+  "secs": 30.4,
+  "key": "G minor",
+  "tempo": 130.43,
+  "a4": 433.04,
+  "parts": {
+   "Melody": 181,
+   "Bass": 131,
+   "Drums": 320,
+   "Other": 606
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.002,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "hiphop__jamendo-633454",
+  "secs": 31.1,
+  "key": "E minor",
+  "tempo": 93.75,
+  "a4": 440.16,
+  "parts": {
+   "Melody": 149,
+   "Bass": 50,
+   "Drums": 172,
+   "Other": 464
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.004,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "jazz__jamendo-118676",
+  "secs": 31.3,
+  "key": "E minor",
+  "tempo": 120.0,
+  "a4": 439.57,
+  "parts": {
+   "Melody": 85,
+   "Bass": 69,
+   "Drums": 119,
+   "Other": 301
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.009,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "maqam__jamendo-616789",
+  "secs": 31.3,
+  "key": "Bb major",
+  "tempo": 83.33,
+  "a4": 441.06,
+  "parts": {
+   "Melody": 156,
+   "Bass": 49,
+   "Drums": 151,
+   "Other": 681
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.244,
+  "verdict": "normal expressive intonation around 12-TET",
+  "warnings": []
+ },
+ {
+  "track": "metal__jamendo-619716",
+  "secs": 33.4,
+  "key": "D minor",
+  "tempo": 120.0,
+  "a4": 440.2,
+  "parts": {
+   "Melody": 103,
+   "Bass": 150,
+   "Drums": 296,
+   "Other": 182
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.064,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "orchestra__SymphonyNo.5",
+  "secs": 32.4,
+  "key": "Eb major",
+  "tempo": 78.95,
+  "a4": 442.81,
+  "parts": {
+   "Melody": 99,
+   "Other": 387
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.0,
+  "verdict": "no pitched notes",
+  "warnings": []
+ },
+ {
+  "track": "pop__jamendo-148243",
+  "secs": 32.4,
+  "key": "F# major",
+  "tempo": 120.0,
+  "a4": 439.78,
+  "parts": {
+   "Melody": 91,
+   "Lead Vocal": 91,
+   "Bass": 159,
+   "Drums": 248,
+   "Other": 166
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.032,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "pop__jamendo-623766",
+  "secs": 33.7,
+  "key": "F# minor",
+  "tempo": 130.43,
+  "a4": 439.65,
+  "parts": {
+   "Melody": 99,
+   "Lead Vocal": 38,
+   "Bass": 94,
+   "Drums": 297,
+   "Other": 152
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.036,
+  "verdict": "tight 12-TET intonation",
+  "warnings": []
+ },
+ {
+  "track": "rock__jamendo-112606",
+  "secs": 33.1,
+  "key": "E major",
+  "tempo": 200.0,
+  "a4": 443.32,
+  "parts": {
+   "Melody": 116,
+   "Lead Vocal": 81,
+   "Harmony 1": 59,
+   "Harmony 2": 75,
+   "Harmony 3": 56,
+   "Harmony 4": 16,
+   "Bass": 186,
+   "Drums": 385,
+   "Other": 118
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.068,
+  "verdict": "normal expressive intonation around 12-TET",
+  "warnings": []
+ },
+ {
+  "track": "world__jamendo-260678",
+  "secs": 32.6,
+  "key": "B minor",
+  "tempo": 142.86,
+  "a4": 439.91,
+  "parts": {
+   "Melody": 143,
+   "Lead Vocal": 135,
+   "Harmony 1": 14,
+   "Bass": 82,
+   "Drums": 228,
+   "Other": 480
+  },
+  "out_of_piano": 0,
+  "bends": 0,
+  "microtonal": false,
+  "quarter_tone_share": 0.092,
+  "verdict": "normal expressive intonation around 12-TET",
+  "warnings": []
+ }
+]
