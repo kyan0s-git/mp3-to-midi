@@ -50,7 +50,7 @@ def excerpt(src: Path, dst: Path, start: float, dur: float, cents: float = 0.0) 
             # resample-based pitch shift (tempo changes by the same tiny ratio; the
             # ground truth is scaled accordingly)
             f = 2 ** (cents / 1200)
-            af = ["-af", f"asetrate={44100 * f:.3f},aresample=44100"]
+            af = ["-af", f"aresample=44100,asetrate={44100 * f:.3f},aresample=44100"]
         run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-t", str(dur * (2 ** (cents / 1200)) if cents else dur),
              "-i", str(src), "-ac", "2", "-ar", "44100", *af, str(dst)])
     return dst
@@ -134,7 +134,7 @@ def maestro(args) -> list[dict]:
     for flac in pieces:
         midi = flac.with_suffix(".midi")
         for cents in detunes:
-            tag = f"{flac.stem[-12:]}_{args.start:g}s{'' if not cents else f'_{cents:+g}c'}"
+            tag = f"{flac.stem.split("AUDIO_")[-1]}_{args.start:g}s{'' if not cents else f'_{cents:+g}c'}"
             wav = excerpt(flac, CACHE / "maestro" / f"{tag}.wav", args.start, args.dur, cents)
             out = CACHE / "out" / f"maestro-{args.preset}{args.tag}" / tag
             tr, secs = transcribe(wav, out, args.preset, args.extra)

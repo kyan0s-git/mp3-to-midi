@@ -1,0 +1,297 @@
+/* Tokens. Paper-and-ink neutrals, one red-pencil accent. 4px grid. */
+:root {
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font-ui: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+  --font-text: "Source Serif 4 Variable", "Source Serif 4", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --bg: #f6f5f2;
+  --bg-deep: #efeeea;
+  --card: #ffffff;
+  --raised: #efeee9;
+  --raised-2: #e6e4de;
+  --text: #1c1b19;
+  --text-2: #55524c;
+  --text-3: #716d66;
+  --line: rgba(28, 27, 25, 0.09);
+  --line-strong: rgba(28, 27, 25, 0.16);
+  --accent: #c2410c;
+  --accent-ink: #b13a0a;
+  --accent-soft: rgba(194, 65, 12, 0.1);
+  --on-accent: #ffffff;
+  --primary-bg: #1c1b19;
+  --primary-fg: #f6f5f2;
+  --positive: #16a34a;
+  --negative: #dc2626;
+  --negative-soft: rgba(220, 38, 38, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  /* piano roll */
+  --roll-bg: #fcfbf9;
+  --roll-grid: rgba(28, 27, 25, 0.05);
+  --roll-bar: rgba(28, 27, 25, 0.12);
+  --key-white: #ffffff;
+  --key-black: #2a2926;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 140ms;
+  --med: 200ms;
+  --slow: 360ms;
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --bg-deep: #0f0f0e;
+    --card: #1a1a18;
+    --raised: #242321;
+    --raised-2: #2d2c29;
+    --text: #edebe6;
+    --text-2: #a8a59e;
+    --text-3: #8c8981;
+    --line: rgba(237, 235, 230, 0.08);
+    --line-strong: rgba(237, 235, 230, 0.14);
+    --accent: #ec6a3c;
+    --accent-ink: #f07a4f;
+    --accent-soft: rgba(236, 106, 60, 0.14);
+    --on-accent: #1c1b19;
+    --primary-bg: #edebe6;
+    --primary-fg: #1a1a18;
+    --positive: #4cc38a;
+    --negative: #e5484d;
+    --negative-soft: rgba(229, 72, 77, 0.12);
+    --shadow-sm: none;
+    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.4);
+    --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --roll-bg: #171716;
+    --roll-grid: rgba(237, 235, 230, 0.04);
+    --roll-bar: rgba(237, 235, 230, 0.1);
+    --key-white: #aeaaa2;
+    --key-black: #121211;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 450;
+  margin: 0;
+  font-variation-settings: "opsz" 72;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+  box-shadow: var(--highlight);
+}
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary-bg) 86%, var(--bg));
+}
+.btn-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, black);
+}
+.btn-secondary {
+  background: var(--card);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--raised);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--raised);
+  color: var(--text);
+}
+.btn-lg {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.icon-btn {
+  display: inline-grid;
+  padding: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+}
+
+/* Engraved dynamic marking: the signature detail. */
+.dyn {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-variation-settings: "opsz" 36;
+  letter-spacing: 0.01em;
+}
+
+.label {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text);
+}
+.hint {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-3);
+}
+
+input[type="number"],
+input[type="text"],
+select {
+  height: 36px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  padding: 0 12px;
+  font-size: 14px;
+  transition: border-color var(--fast) var(--ease);
+}
+input[type="number"]:hover,
+input[type="text"]:hover,
+select:hover {
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

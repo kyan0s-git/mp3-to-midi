@@ -659,9 +659,9 @@ fn vocals_stage(run: &mut Run, vocals: &Audio, key: &Key, grid: &BeatGrid, tunin
     for (i, v) in voices.iter().enumerate() {
         let a = analyze_voice(v, &lead, Some(key));
         let (role, name) = if a.role == "harmony" {
-            (Role::Harmony, format!("Harmony {} ({})", i + 1, a.label))
+            (Role::Harmony, format!("Harmony {}", i + 1))
         } else {
-            (Role::BackingVocal, format!("Backing {} ({})", i + 1, a.label))
+            (Role::BackingVocal, format!("Backing vocal {}", i + 1))
         };
         let meta = json!({"label": a.label, "consistency": (a.consistency * 1000.0).round() / 1000.0,
                           "lead_overlap": (a.lead_overlap * 1000.0).round() / 1000.0, "intervals": a.histogram});
