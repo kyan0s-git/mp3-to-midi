@@ -33,8 +33,12 @@ pub fn match_notes(a: &[Note], b: &[Note], onset_tol: f64) -> Vec<(usize, usize)
     pairs
 }
 
-/// Merge same-pitch notes that overlap (or are within `gap` seconds).
+/// Merge same-pitch notes that really overlap (by more than 30 ms) or, with a
+/// positive `gap`, sit within `gap` seconds of each other. Notes that merely
+/// touch are repeated notes - a re-sung syllable, a re-struck key - and stay
+/// separate.
 pub fn merge_duplicates(notes: Vec<Note>, gap: f64) -> Vec<Note> {
+    const MIN_OVERLAP: f64 = 0.03;
     let mut sorted = notes;
     sorted.sort_by(|a, b| a.onset.partial_cmp(&b.onset).unwrap().then(a.pitch.cmp(&b.pitch)));
     let mut out: Vec<Note> = vec![];
@@ -42,7 +46,8 @@ pub fn merge_duplicates(notes: Vec<Note>, gap: f64) -> Vec<Note> {
     for n in sorted {
         if let Some(&k) = last.get(&n.pitch) {
             let prev = &mut out[k];
-            if n.onset <= prev.offset + gap {
+            let reach = if gap > 0.0 { prev.offset + gap } else { prev.offset - MIN_OVERLAP };
+            if n.onset < reach {
                 prev.offset = prev.offset.max(n.offset);
                 prev.velocity = prev.velocity.max(n.velocity);
                 prev.confidence = prev.confidence.max(n.confidence);

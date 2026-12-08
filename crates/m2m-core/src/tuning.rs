@@ -42,6 +42,7 @@ pub fn estimate_reference(audio: &Audio) -> Reference {
     let mag = spec.magnitude();
     let (mut sx, mut sy, mut sw) = (0.0f64, 0.0f64, 0.0f64);
     let mut count = 0usize;
+    let mut devs: Vec<(f64, f64)> = vec![];
     let k_lo = (80.0 * 8192.0 / sr as f64) as usize;
     let k_hi = (2000.0 * 8192.0 / sr as f64) as usize;
     for frame in &mag {
@@ -67,12 +68,13 @@ pub fn estimate_reference(audio: &Audio) -> Reference {
             sy += w * ang.sin();
             sw += w;
             count += 1;
+            devs.push((dev * 100.0, w));
         }
     }
     if sw <= 0.0 {
         return Reference { a4_hz: 440.0, ..Default::default() };
     }
-    let cents = sy.atan2(sx) / (2.0 * std::f64::consts::PI) * 100.0;
+    let cents = grid_mode(&devs);
     let r = (sx * sx + sy * sy).sqrt() / sw;
     Reference { cents, a4_hz: 440.0 * 2f64.powf(cents / 1200.0), confidence: r, peaks: count }
 }
@@ -80,31 +82,60 @@ pub fn estimate_reference(audio: &Audio) -> Reference {
 /// Refine the reference using note-level intonation from f0 tracks (voice,
 /// bass): weighted circular mean of each note's deviation.
 pub fn refine_reference(base: &Reference, notes: &[&Note]) -> Reference {
-    let (mut sx, mut sy, mut sw) = (0.0f64, 0.0f64, 0.0f64);
-    // start from the spectral estimate with a modest weight
-    let a0 = base.cents / 100.0 * 2.0 * std::f64::consts::PI;
-    let w0 = 2.0 * base.confidence;
-    sx += w0 * a0.cos();
-    sy += w0 * a0.sin();
-    sw += w0;
+    // the spectral estimate counts like a few seconds of notes
+    let mut devs: Vec<(f64, f64)> = vec![(base.cents, 2.0 * base.confidence)];
     for n in notes {
-        let dev = (base.cents + n.cents as f64) / 100.0;
-        let ang = dev * 2.0 * std::f64::consts::PI;
-        let w = n.duration().min(2.0) * n.confidence as f64;
-        sx += w * ang.cos();
-        sy += w * ang.sin();
-        sw += w;
+        devs.push((base.cents + n.cents as f64, n.duration().min(2.0) * n.confidence as f64));
     }
-    if sw <= 0.0 {
+    let total: f64 = devs.iter().map(|d| d.1).sum();
+    if total <= 0.0 {
         return base.clone();
     }
-    let cents = sy.atan2(sx) / (2.0 * std::f64::consts::PI) * 100.0;
+    let cents = grid_mode(&devs);
+    let (sx, sy) = devs.iter().fold((0.0, 0.0), |(x, y), (d, w)| {
+        let a = d / 100.0 * 2.0 * std::f64::consts::PI;
+        (x + w * a.cos(), y + w * a.sin())
+    });
     Reference {
         cents,
         a4_hz: 440.0 * 2f64.powf(cents / 1200.0),
-        confidence: (sx * sx + sy * sy).sqrt() / sw,
+        confidence: (sx * sx + sy * sy).sqrt() / total,
         peaks: base.peaks,
     }
+}
+
+/// Offset (cents, -50..50) of the semitone grid that most of the weighted
+/// deviations sit on. A plain circular mean lands halfway between two
+/// clusters when some notes are quarter tones (maqam, blue notes), which
+/// would push every note off its key; instead take the strongest mode of a
+/// sharp von Mises density, then average the deviations within 20 cents of it.
+pub fn grid_mode(devs: &[(f64, f64)]) -> f64 {
+    use std::f64::consts::PI;
+    if devs.is_empty() {
+        return 0.0;
+    }
+    let kappa = 12.0;
+    let density = |c: f64| -> f64 { devs.iter().map(|(d, w)| w * (kappa * ((2.0 * PI * (d - c) / 100.0).cos() - 1.0)).exp()).sum() };
+    let mut best = (f64::MIN, 0.0);
+    for i in 0..100 {
+        let c = -50.0 + i as f64;
+        let v = density(c);
+        if v > best.0 {
+            best = (v, c);
+        }
+    }
+    let c0 = best.1;
+    let (mut sx, mut sy) = (0.0, 0.0);
+    for (d, w) in devs {
+        let x = (d - c0 + 50.0).rem_euclid(100.0) - 50.0;
+        if x.abs() <= 20.0 {
+            let a = x / 100.0 * 2.0 * PI;
+            sx += w * a.cos();
+            sy += w * a.sin();
+        }
+    }
+    let c = c0 + sy.atan2(sx) / (2.0 * PI) * 100.0;
+    (c + 50.0).rem_euclid(100.0) - 50.0
 }
 
 /// A tuning system for the output notes.
@@ -312,6 +343,19 @@ pub fn fold_to_piano(notes: &mut [Note]) {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn grid_mode_ignores_a_quarter_tone_cluster() {
+        // 60% of the weight on a grid 8 cents sharp, 40% a quarter tone above it
+        let mut devs: Vec<(f64, f64)> = (0..60).map(|i| (8.0 + (i % 5) as f64 - 2.0, 1.0)).collect();
+        devs.extend((0..40).map(|i| (-42.0 + (i % 5) as f64 - 2.0, 1.0)));
+        let c = grid_mode(&devs);
+        assert!((c - 8.0).abs() < 2.0, "{c}");
+        // wraps around +-50
+        let devs: Vec<(f64, f64)> = (0..20).map(|i| (if i % 2 == 0 { 49.0 } else { -49.0 }, 1.0)).collect();
+        assert!(grid_mode(&devs).abs() > 47.0);
+    }
+
     use super::*;
 
     #[test]

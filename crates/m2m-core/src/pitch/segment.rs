@@ -68,7 +68,10 @@ fn voiced_runs(mask: &[bool]) -> Vec<(usize, usize)> {
     out
 }
 
-fn energy_splits(rms_db: &[f64], lo: usize, hi: usize, depth: f64, win: usize, min_len: usize) -> Vec<usize> {
+/// Frames inside a voiced run where a new note starts on the same pitch: a dip
+/// of `depth` dB on both sides, or a sharp re-attack (the level climbing
+/// `depth - 1.5` dB within `fast` frames, about 0.1 s) after a decaying note.
+fn energy_splits(rms_db: &[f64], lo: usize, hi: usize, depth: f64, win: usize, fast: usize, min_len: usize) -> Vec<usize> {
     let mut splits: Vec<usize> = vec![];
     if hi - lo < 2 * min_len {
         return splits;
@@ -80,7 +83,9 @@ fn energy_splits(rms_db: &[f64], lo: usize, hi: usize, depth: f64, win: usize, m
         }
         let left = seg[i.saturating_sub(win)..i].iter().copied().fold(f64::MIN, f64::max);
         let right = seg[i + 1..(i + 1 + win).min(seg.len())].iter().copied().fold(f64::MIN, f64::max);
-        if left - seg[i] >= depth && right - seg[i] >= depth && splits.last().is_none_or(|&l| lo + i - l >= min_len) {
+        let rise = seg[i + 1..(i + 1 + fast).min(seg.len())].iter().copied().fold(f64::MIN, f64::max) - seg[i];
+        let dip = left - seg[i] >= depth && right - seg[i] >= depth;
+        if (dip || rise >= depth - 1.5) && splits.last().is_none_or(|&l| lo + i - l >= min_len) {
             splits.push(lo + i);
         }
     }
@@ -135,7 +140,7 @@ pub fn f0_to_notes(curve: &F0Curve, p: &SegmentParams, source: &str) -> Vec<Note
         bounds.push(hi);
         for w in bounds.windows(2) {
             let (a, b) = (w[0], w[1]);
-            let mut cuts = energy_splits(&rms_db, a, b, p.energy_split_db, ((0.1 / hop) as usize).max(2), min_frames);
+            let mut cuts = energy_splits(&rms_db, a, b, p.energy_split_db, ((0.1 / hop) as usize).max(2), ((0.1 / hop) as usize).max(1), min_frames);
             if !p.onsets.is_empty() {
                 for &t in &p.onsets {
                     let k = curve.times.partition_point(|&v| v < t);
@@ -224,7 +229,33 @@ pub fn f0_to_notes(curve: &F0Curve, p: &SegmentParams, source: &str) -> Vec<Note
         note.cents = cents;
         notes.push(note);
     }
-    notes
+    absorb_glides(notes)
+}
+
+/// A short fragment between two notes whose pitch lies between theirs is the
+/// voice (or the analysis window) travelling from one note to the next, not a
+/// note: give its time to the note it leads into.
+fn absorb_glides(notes: Vec<Note>) -> Vec<Note> {
+    let mut out: Vec<Note> = Vec::with_capacity(notes.len());
+    let mut i = 0;
+    while i < notes.len() {
+        let n = &notes[i];
+        if i > 0 && i + 1 < notes.len() {
+            let (prev, next) = (out.last().unwrap_or(&notes[i - 1]), &notes[i + 1]);
+            let touching = n.onset - prev.offset < 0.03 && next.onset - n.offset < 0.03;
+            let between = (prev.pitch < n.pitch && n.pitch < next.pitch) || (prev.pitch > n.pitch && n.pitch > next.pitch);
+            if n.duration() < 0.13 && touching && between {
+                let mut nx = next.clone();
+                nx.onset = n.onset;
+                out.push(nx);
+                i += 2;
+                continue;
+            }
+        }
+        out.push(n.clone());
+        i += 1;
+    }
+    out
 }
 
 fn bend_curve(times: &[f64], midi: &[f64], pitch: i32) -> Vec<(f64, f32)> {

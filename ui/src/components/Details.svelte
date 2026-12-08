@@ -185,10 +185,6 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .mono {
-    font-family: var(--font-mono);
-    font-size: 12px;
-  }
   .muted {
     color: var(--text-3);
   }
