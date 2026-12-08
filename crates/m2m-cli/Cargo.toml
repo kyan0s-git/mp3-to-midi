@@ -1,0 +1,15 @@
+[package]
+name = "m2m-cli"
+description = "mp3-to-midi command line"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "mp3-to-midi"
+path = "src/main.rs"
+
+[dependencies]
+m2m-core = { path = "../m2m-core" }
+anyhow.workspace = true
+clap.workspace = true
+serde_json.workspace = true

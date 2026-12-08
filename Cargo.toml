@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = ["crates/m2m-core", "crates/m2m-cli", "crates/m2m-app"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.80"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1.10"
+realfft = "3.4"
+symphonia = { version = "0.6", features = ["all"] }
+midly = "0.5"
+hound = "3.5"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["multipart", "ws"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+
+[profile.dev]
+opt-level = 2

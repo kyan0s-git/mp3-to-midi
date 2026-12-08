@@ -1,0 +1,15 @@
+[package]
+name = "m2m-core"
+description = "Audio-to-MIDI transcription core: DSP, pitch tracking, harmony analysis, tuning, dynamics, MIDI export"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rayon.workspace = true
+realfft.workspace = true
+symphonia.workspace = true
+midly.workspace = true
+hound.workspace = true

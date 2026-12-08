@@ -10,3 +10,8 @@ out/
 *.mp3
 *.flac
 !tests/data/*
+target/
+node_modules/
+ui/dist/
+*.ogg
+*.m4a

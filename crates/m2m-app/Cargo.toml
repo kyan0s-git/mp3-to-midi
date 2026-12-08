@@ -1,0 +1,17 @@
+[package]
+name = "m2m-app"
+description = "mp3-to-midi local web app"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "mp3-to-midi-app"
+path = "src/main.rs"
+
+[dependencies]
+m2m-core = { path = "../m2m-core" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+axum.workspace = true
