@@ -96,6 +96,15 @@ Full table: [`eval/results/stress-balanced.md`](eval/results/stress-balanced.md)
 
 ## Install
 
+| | Mac and Linux | Windows |
+| --- | --- | --- |
+| Install | `sh setup.sh` | `powershell -ExecutionPolicy Bypass -File setup.ps1` |
+| Upgrade | `sh upgrade.sh` | `powershell -ExecutionPolicy Bypass -File upgrade.ps1` |
+
+Run these in this folder. Setup builds the program, tests it, installs it for your user account with the neural models (2 to 6 GB) and then deletes the build files and downloaded packages. `--no-ai` (`-NoAI`) leaves the models out. Rust and Node are used if you have them; otherwise it downloads copies and deletes those too. Upgrading keeps the models unless they changed, and does nothing when there is nothing new; `--check` (`-Check`) only looks.
+
+### By hand
+
 Requirements: Rust 1.80+, Node 20+ (only to build the interface), and Python 3.10+ for the neural models.
 
 ```bash
